@@ -3690,7 +3690,7 @@ app.post('/api/app/sync-github', (req, res) => {
       return res.status(500).json({ error: (stderr || err?.message || 'No completed GitHub Actions build found').trim() });
     }
     const runId = stdout.trim();
-    execFile('gh', ['run', 'download', runId, '--repo', 'navassssss/SafeBrowser-Gecko', '--name', 'debug-apk', '--dir', tmpDir], { timeout: 120000 }, (dlErr, _dlOut, dlStderr) => {
+    execFile('gh', ['run', 'download', runId, '--repo', 'navassssss/SafeBrowser-Gecko', '--name', 'debug-apk', '--dir', tmpDir], { timeout: 600000 }, (dlErr, _dlOut, dlStderr) => {
       if (dlErr) {
         return res.status(500).json({ error: (dlStderr || dlErr.message || 'Failed downloading GitHub APK artifact').trim() });
       }
