@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reading Hub • DHIC Tablet Monitoring Console</title>
+  
+  <!-- Anti-flash theme script (defaults to clean Light theme) -->
+  <script>
+    (function() {
+      const saved = localStorage.getItem('safebrowser_theme') || 'light';
+      if (saved === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+  
+  <!-- Fonts: Inter & JetBrains Mono for High-Precision Official Institutional Console -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              950: '#060a12',
+              900: '#0b1120',
+              850: '#10192e',
+              800: '#17223b',
+              750: '#1f2e4e',
+              700: '#2b3d63',
+              600: '#3b5284',
+              accent: '#2563eb',
+              accentHover: '#1d4ed8'
+            },
+            official: {
+              blue: '#2563eb',
+              cyan: '#06b6d4',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              rose: '#ef4444',
+              slate: '#64748b'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Supportive Component Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-[#f8fafc] dark:bg-[#070b14] text-slate-900 dark:text-slate-100 min-h-screen font-sans selection:bg-blue-600 selection:text-white">
+
+  <div class="min-h-screen flex">
+
+    <!-- ============================================================ -->
+    <!-- Left Sidebar Navigation                                      -->
+    <!-- ============================================================ -->
+    <aside id="appSidebar" class="w-60 bg-white dark:bg-[#0c1222] border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between sticky top-0 h-screen flex-shrink-0 z-40 hidden lg:flex">
+      <div class="p-4 flex flex-col gap-5">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3 px-2 pt-1">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shadow-blue-600/25 flex-shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-slate-900 dark:text-white leading-tight">Reading Hub</div>
+            <div class="text-[11px] text-slate-500 font-medium">DHIC</div>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="nav-tabs flex flex-col gap-1">
+          <button class="nav-tab active flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all" data-view="fleetView">
+            <span class="flex items-center gap-2.5">
+              <span class="text-base">📱</span>
+              <span>Devices</span>
+            </span>
+          </button>
+
+          <button class="nav-tab flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all" data-view="studentsView">
+            <span class="flex items-center gap-2.5">
+              <span class="text-base">👥</span>
+              <span>Students</span>
+            </span>
+          </button>
+
+          <button class="nav-tab flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all" data-view="browsingHistoryView">
+            <span class="flex items-center gap-2.5">
+              <span class="text-base">🕒</span>
+              <span>Activity history</span>
+            </span>
+            <span id="navHistoryCount" class="nav-badge px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[10px] rounded-full font-bold" style="display:none;">0</span>
+          </button>
+
+          <button class="nav-tab flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all" data-view="aiAuditView">
+            <span class="flex items-center gap-2.5">
+              <span class="text-base">🤖</span>
+              <span>AI reviews</span>
+            </span>
+            <span id="navAuditCount" class="nav-badge px-2 py-0.5 bg-amber-100 text-amber-700 font-mono text-[10px] rounded-full font-bold" style="display:none;">0</span>
+          </button>
+
+          <button class="nav-tab flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all" data-view="finesView">
+            <span class="flex items-center gap-2.5">
+              <span class="text-base">⚖️</span>
+              <span>Penalties</span>
+            </span>
+            <span id="navFinesCount" class="nav-badge px-2 py-0.5 bg-rose-100 text-rose-700 font-mono text-[10px] rounded-full font-bold" style="display:none;">0</span>
+          </button>
+
+          <a href="/notice-board" target="_blank" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all" title="Open Public Notice Board in a new tab">
+            <span class="flex items-center gap-2.5">
+              <span class="text-base">📋</span>
+              <span>Notice board</span>
+            </span>
+            <span class="text-[11px] text-slate-400">↗</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Sidebar Utilities & Admin Profile -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-1.5">
+        <button id="openAiConfigBtn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all" title="Configure AI Vision Settings">
+          <span class="flex items-center gap-2">
+            <span>⚙️</span>
+            <span id="headerAiLabel">Settings · AI Vision</span>
+          </span>
+          <span class="ai-status-dot offline w-2 h-2 rounded-full" id="headerAiDot"></span>
+        </button>
+
+        <div class="flex items-center gap-1.5 px-1">
+          <div id="serverIpPill" class="flex-1 min-w-0 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 px-2.5 py-1.5 rounded-lg font-mono text-[10px] cursor-pointer flex items-center justify-between gap-1 hover:border-blue-400 transition-all" title="Click to copy WebSocket URL">
+            <span id="serverIpText" class="truncate">ws://localhost:38840/ws</span>
+            <span class="text-[9px] text-blue-600 font-sans font-bold flex-shrink-0">Copy</span>
+          </div>
+          <button id="themeToggleBtn" class="bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 px-2 py-1.5 rounded-lg text-xs hover:border-blue-400 transition-all" title="Toggle Light / Dark Mode">
+            <span id="themeToggleIcon">🌙</span>
+            <span id="themeToggleText" class="hidden">Dark</span>
+          </button>
+        </div>
+
+        <div class="mt-1 pt-2 border-t border-slate-200/80 dark:border-slate-800 flex items-center gap-2.5 px-2 py-1">
+          <div class="w-8 h-8 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">A</div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Administrator</div>
+            <div class="text-[10px] text-slate-500 truncate">System Administrator</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============================================================ -->
+    <!-- Main Content Column                                          -->
+    <!-- ============================================================ -->
+    <div class="flex-1 min-w-0 flex flex-col bg-[#f8fafc] dark:bg-[#070b14]">
+
+      <!-- Top Page Header -->
+      <header class="bg-white dark:bg-[#0c1222] border-b border-slate-200 dark:border-slate-800 px-5 lg:px-8 py-4 flex items-center justify-between gap-4 sticky top-0 z-30">
+        <div class="min-w-0">
+          <h1 id="mainPageTitle" class="text-xl lg:text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight">Devices</h1>
+          <p id="mainPageSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <span id="fleetSummaryCounts"><strong id="statOnline" class="font-semibold text-slate-700 dark:text-slate-200">0</strong> online · <strong id="statOffline" class="font-semibold text-slate-700 dark:text-slate-200">0</strong> offline</span>
+            <span id="statTotal" class="hidden">0</span>
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 flex-shrink-0">
+          <!-- Mobile compact nav switcher -->
+          <div class="flex lg:hidden items-center gap-1 overflow-x-auto">
+            <button class="nav-tab active px-2.5 py-1.5 rounded-lg text-xs font-semibold" data-view="fleetView">Devices</button>
+            <button class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold" data-view="studentsView">Students</button>
+            <button class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold" data-view="browsingHistoryView">History</button>
+            <button class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold" data-view="aiAuditView">AI</button>
+            <button class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold" data-view="finesView">Penalties</button>
+          </div>
+
+          <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>System connected</span>
+          </span>
+
+          <a href="/download/SafeBrowser.apk" download="SafeBrowser-v2.1.apk" class="bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 px-3.5 py-1.5 rounded-lg flex items-center gap-2 shadow-2xs transition-all text-xs font-semibold" title="Download SafeBrowser Tablet APK">
+            <span>Download app</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- ============================================================ -->
+      <!-- View 1: Live Workstations Monitor                            -->
+      <!-- ============================================================ -->
+      <div id="fleetView" class="view-panel active flex-1 flex flex-col">
+
+        <!-- Search & Device Actions Bar -->
+        <div class="px-5 lg:px-8 pt-5 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative w-full sm:w-80 md:w-96">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+            <input type="text" id="searchInput" placeholder="Search devices or students..." class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-blue-500 text-slate-900 dark:text-white pl-9 pr-8 py-2 rounded-xl text-xs placeholder-slate-400 outline-none shadow-2xs transition-colors">
+            <button id="clearSearchBtn" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-base leading-none" style="display:none;">&times;</button>
+          </div>
+
+          <div class="flex items-center gap-2.5 self-start sm:self-auto relative">
+            <!-- Device Actions Dropdown -->
+            <button id="fleetMoreMenuBtn" type="button" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-xl flex items-center gap-2 shadow-sm text-xs transition-all cursor-pointer">
+              <span>Device actions</span>
+              <span class="text-[10px]">▾</span>
+            </button>
+            <div id="fleetMoreMenu" class="hidden absolute right-12 top-11 w-52 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl py-1.5 z-40">
+              <button id="fleetLockBtn" class="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2">
+                <span>🔒</span> Lock all devices
+              </button>
+              <button id="fleetUnlockBtn" class="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2">
+                <span>🔓</span> Unlock all devices
+              </button>
+              <button id="fleetMessageBtn" class="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2">
+                <span>💬</span> Send message
+              </button>
+              <button id="fleetOpenTabBtn" class="w-full text-left px-3.5 py-2 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-800 flex items-center gap-2">
+                <span>↗</span> Open website
+              </button>
+              <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
+              <button id="fleetLockTabsBtn" class="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2">
+                <span>🔒</span> Lock all tabs
+              </button>
+              <button id="fleetUnlockTabsBtn" class="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2">
+                <span>🔓</span> Unlock all tabs
+              </button>
+              <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
+              <button id="clearOfflineBtn" class="w-full text-left px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2">
+                <span>🗑️</span> Purge offline
+              </button>
+            </div>
+
+            <!-- Grid Density Selector -->
+            <div class="flex items-center gap-0.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 rounded-xl text-xs shadow-2xs">
+              <button class="layout-btn active px-2 py-1 rounded-lg font-semibold" data-cols="3" title="3 Columns">3</button>
+              <button class="layout-btn px-2 py-1 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors" data-cols="4" title="4 Columns">4</button>
+              <button class="layout-btn px-2 py-1 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors" data-cols="5" title="5 Columns">5</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hidden legacy counters kept for compatibility -->
+        <span id="countAll" class="hidden">0</span>
+        <span id="statThroughput" class="hidden">0 KB/s</span>
+        <span id="statAvgFps" class="hidden">0.0</span>
+
+        <!-- Live Tablets & Offline Section -->
+        <main class="grid-container flex-1 px-5 lg:px-8 pb-8 flex flex-col gap-6">
+
+          <!-- Online Section -->
+          <section>
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Online</h2>
+                <span id="countOnline" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono">0</span>
+              </div>
+              <span class="text-xs text-slate-500 font-medium">Live monitoring</span>
+            </div>
+
+            <div id="tabletsGrid" class="tablets-grid cols-3">
+              <!-- Online tablet cards injected dynamically -->
+            </div>
+
+            <div id="onlineEmptyNotice" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl py-8 px-4 text-center text-xs text-slate-500" style="display:none;">
+              No devices online right now.
+            </div>
+          </section>
+
+          <!-- Offline Devices Section -->
+          <section id="offlineDevicesSection">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Offline devices</h2>
+                <span id="countOffline" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono">0</span>
+              </div>
+              <button id="toggleShowAllOfflineBtn" type="button" class="text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 cursor-pointer" style="display:none;">Show all</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-2xs">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    <th class="py-2.5 px-4">Device</th>
+                    <th class="py-2.5 px-4">Assigned student</th>
+                    <th class="py-2.5 px-4 w-36">Last seen</th>
+                    <th class="py-2.5 px-4 w-28">Battery</th>
+                    <th class="py-2.5 px-4 w-14 text-right"></th>
+                  </tr>
+                </thead>
+                <tbody id="offlineDevicesTableBody" class="divide-y divide-slate-100 dark:divide-slate-800">
+                  <!-- Offline tablet rows injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Bottom Night Lock Status Bar -->
+          <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+            <button id="curfewScheduleBtn" type="button" class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">
+              <span>🌙</span>
+              <span>Night lock enabled · 10:25 PM – 6:00 AM</span>
+              <span class="text-blue-600 dark:text-blue-400 font-semibold ml-1">Edit</span>
+            </button>
+          </div>
+      
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state py-20 flex flex-col items-center justify-center text-center text-slate-400" style="display:none;">
+        <div class="w-20 h-20 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-4xl mb-4 shadow-xl">
+          📡
+        </div>
+        <h2 class="text-xl font-bold text-white mb-2">No Active Workstations Detected</h2>
+        <p class="text-sm max-w-md text-slate-400 mb-4">
+          Point Android laboratory tablets to stream frames to:
+          <br>
+          <code id="emptyServerUrl" class="font-mono text-blue-400 bg-slate-900 px-3 py-1.5 rounded border border-slate-800 inline-block mt-2 font-bold text-xs">ws://localhost:38840/ws</code>
+        </p>
+
+        <!-- Prominent APK Download Button for Tablets -->
+        <div class="mb-5 flex flex-col items-center gap-2">
+          <a href="/download/SafeBrowser.apk" download="SafeBrowser-v2.0.apk" class="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-lg shadow-emerald-600/30 transition-all text-xs font-bold hover:scale-105">
+            <span class="text-base">📱</span>
+            <span>Download Tablet APK (v2.0)</span>
+            <span class="text-[10px] bg-emerald-700 text-emerald-100 px-1.5 py-0.5 rounded font-mono">178 MB</span>
+          </a>
+          <span class="text-[11px] text-slate-500">Directly download on your tablet or install via USB / ADB</span>
+        </div>
+        <p class="text-xs text-slate-500 font-mono">
+          Run <code class="text-slate-300">npm run simulate</code> in the server console to simulate 20 active student workstations.
+        </p>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- View 2: Disciplinary Penalties & Violations                  -->
+  <!-- ============================================================ -->
+  <div id="finesView" class="view-panel flex-1 flex flex-col" style="display:none;">
+    
+    <!-- Disciplinary Header Banner -->
+    <div class="bg-[#0b101d] border-b border-slate-800 px-4 lg:px-8 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-rose-500 text-lg">⚖️</span>
+          <h2 class="text-lg font-bold text-white tracking-tight">Institutional Disciplinary Enforcement & Rental Fees</h2>
+        </div>
+        <p class="text-xs text-slate-400 max-w-2xl">
+          Automated proctoring logs visual evidence 10 seconds post navigation. Confirm violations, assess institutional fines, and synchronize records with the Public Disciplinary Bulletin.
+        </p>
+      </div>
+
+      <!-- Fines Summary Metric Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+        
+        <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-lg shadow-sm">
+          <div class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Pending Flags</div>
+          <div id="statPendingFines" class="font-mono text-lg font-bold text-amber-400 mt-0.5">0</div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-lg shadow-sm">
+          <div class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Verified Fines</div>
+          <div id="statVerifiedFines" class="font-mono text-lg font-bold text-blue-400 mt-0.5">0</div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-lg shadow-sm">
+          <div class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Total Fine Value</div>
+          <div id="statTotalFineAmount" class="font-mono text-lg font-bold text-amber-400 mt-0.5">₹0</div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-lg shadow-sm">
+          <div class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Fine Recovery</div>
+          <div id="statFinesRecovery" class="font-mono text-lg font-bold text-emerald-400 mt-0.5">0%</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Fines Filters & Actions Toolbar -->
+    <div class="bg-[#090e1a] border-b border-slate-800 px-4 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs">
+      
+      <!-- Incident Filter Chips -->
+      <div class="flex items-center flex-wrap gap-1.5">
+        <button class="fine-filter-btn active px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 font-semibold" data-filter="all">All Incidents</button>
+        <button class="fine-filter-btn px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 font-semibold" data-filter="PENDING_REVIEW">🚨 Pending Review (<span id="filterPendingCount" class="font-mono text-amber-400">0</span>)</button>
+        <button class="fine-filter-btn px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 font-semibold" data-filter="PENALTY_PENDING">⏳ Penalty Pending (<span id="filterPenaltyPendingCount" class="font-mono text-amber-300">0</span>)</button>
+        <button class="fine-filter-btn px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 font-semibold" data-filter="VERIFIED_FINE_ISSUED">⚖️ Verified Fines</button>
+        <button class="fine-filter-btn px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 font-semibold" data-filter="PAID">✅ Paid / Cleared</button>
+      </div>
+
+      <!-- Fines Search & Export -->
+      <div class="flex items-center gap-2.5">
+        <div class="relative w-full sm:w-64">
+          <input type="text" id="finesSearchInput" placeholder="Filter student, roll, or domain..." class="w-full bg-slate-900 border border-slate-800 focus:border-blue-500 text-white px-3 py-1.5 rounded-lg text-xs outline-none placeholder-slate-500">
+        </div>
+        <a href="/api/fines/export/csv" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold transition-all whitespace-nowrap" download title="Download full disciplinary fines report in Excel CSV">
+          <span>📊</span> Export CSV
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Fines Cards Grid -->
+    <main class="flex-1 p-4 lg:p-6 overflow-y-auto">
+      <div id="finesContainer" class="fines-grid">
+        <!-- Fines cards dynamically injected here -->
+      </div>
+      <div id="finesEmptyState" class="empty-state py-20 flex flex-col items-center justify-center text-center text-slate-400" style="display:none;">
+        <div class="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-3xl mb-3 shadow-xl">
+          🛡️
+        </div>
+        <h2 class="text-lg font-bold text-white mb-1">No Active Disciplinary Violations</h2>
+        <p class="text-xs text-slate-400 max-w-sm">Clean laboratory browsing ledger. Automated 10-second audits will log visual evidence here upon infraction detection.</p>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- View 3: Student Directory & Authorization                    -->
+  <!-- ============================================================ -->
+  <div id="studentsView" class="view-panel flex-1 flex flex-col" style="display:none;">
+    
+    <!-- Directory Header -->
+    <div class="bg-[#0b101d] border-b border-slate-800 px-4 lg:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-blue-400 text-lg">👥</span>
+          <h2 class="text-lg font-bold text-white tracking-tight">Institutional Student Registry & Workstation Access</h2>
+        </div>
+        <p class="text-xs text-slate-400">
+          Manage campus student credentials, track cumulative infractions, and enforce administrative workstation suspensions.
+        </p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center flex-wrap gap-2 text-xs">
+        <button id="openAdConfigBtn" class="bg-indigo-950/60 hover:bg-indigo-900/60 text-indigo-300 border border-indigo-700/60 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold transition-all" title="Configure Active Directory / TrueNAS Domain Authentication">
+          <span id="adStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>🏢</span> Active Directory
+        </button>
+        <a href="/api/users/export/csv" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold transition-all" download title="Export student directory to Excel CSV">
+          <span>📊</span> Export Roster
+        </a>
+        <button id="openBulkImportBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold transition-all" title="Bulk import students from Excel or CSV">
+          <span>📥</span> Bulk Import
+        </button>
+        <button id="openAddStudentModalBtn" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-md shadow-blue-700/20 transition-all">
+          <span>➕</span> Register Student
+        </button>
+      </div>
+    </div>
+
+    <!-- Toolbar & Directory Search -->
+    <div class="bg-[#090e1a] border-b border-slate-800 px-4 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+      <div class="relative w-full sm:w-80">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+        <input type="text" id="studentsSearchInput" placeholder="Search by student name, roll number, or class..." class="w-full bg-slate-900 border border-slate-800 focus:border-blue-500 text-white pl-9 pr-3 py-1.5 rounded-lg text-xs outline-none placeholder-slate-500">
+      </div>
+
+      <div class="flex items-center gap-4 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg">
+        <div>Registered Students: <strong id="statTotalStudents" class="font-mono text-white">0</strong></div>
+        <span class="text-slate-600">•</span>
+        <div>Suspended: <strong id="statBannedStudents" class="font-mono text-rose-400">0</strong></div>
+      </div>
+    </div>
+
+    <!-- Class Access Directive & Lockdown Banner -->
+    <div class="bg-slate-950/80 border-b border-slate-800 px-4 lg:px-8 py-3.5 flex flex-col gap-2.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-amber-400 text-sm">🛡️</span>
+          <span class="text-xs font-bold text-white uppercase tracking-wider">Class Browser Access Policies</span>
+          <span class="text-[10px] bg-slate-900 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700/80">Toggle to allow or block SafeBrowser access by Class / Grade</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="text-slate-400 text-[11px]">Custom Class:</span>
+          <input type="text" id="customClassInput" placeholder="e.g. 5, 4" class="w-20 bg-slate-900 border border-slate-700 text-white px-2 py-1 rounded text-xs outline-none focus:border-amber-400 text-center font-mono">
+          <button id="blockCustomClassBtn" class="bg-rose-950/60 hover:bg-rose-900 text-rose-300 border border-rose-800/80 px-2.5 py-1 rounded text-xs font-semibold transition-all">Toggle Block</button>
+        </div>
+      </div>
+      <!-- Class Chips Row -->
+      <div id="classBadgesContainer" class="flex flex-wrap items-center gap-1.5 pt-0.5">
+        <!-- Class chips dynamically injected here -->
+      </div>
+
+      <!-- Active Student Passes / Exceptions Row -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-2 border-t border-slate-900 text-xs">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-amber-400 font-semibold text-[11px] flex items-center gap-1.5">
+            <span>⏱️</span> <span>Temporary Access Passes (Exceptions):</span>
+          </span>
+          <div id="activeExceptionsContainer" class="flex flex-wrap items-center gap-1.5">
+            <!-- Active pass chips injected here -->
+          </div>
+        </div>
+        <button id="openGrantPassModalTopBtn" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded text-xs font-semibold transition-all flex items-center gap-1 self-start sm:self-auto flex-shrink-0">
+          <span>+</span> <span>Grant Student Pass</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Students Table -->
+    <main class="flex-1 p-4 lg:p-6 overflow-x-auto">
+      <div class="border border-slate-800 rounded-xl overflow-hidden bg-slate-900/60 shadow-xl">
+        <table class="students-table w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-950/80 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
+              <th class="py-3 px-4">Roll Number</th>
+              <th class="py-3 px-4">Full Name</th>
+              <th class="py-3 px-4">Class</th>
+              <th class="py-3 px-4">Domain ID</th>
+              <th class="py-3 px-4">Disciplinary Record</th>
+              <th class="py-3 px-4">Workstation Status</th>
+              <th class="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableBody" class="divide-y divide-slate-800 font-medium">
+            <!-- Student rows dynamically injected here -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- View 4: AI Visual Audits & Inspection Stream                -->
+  <!-- ============================================================ -->
+  <div id="aiAuditView" class="view-panel flex-1 flex flex-col" style="display:none;">
+    
+    <!-- AI Audits Header -->
+    <div class="bg-[#0b101d] border-b border-slate-800 px-4 lg:px-8 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-blue-400 text-lg">🤖</span>
+          <h2 class="text-lg font-bold text-white tracking-tight">Real-Time AI Vision Audits & Inspection Stream</h2>
+        </div>
+        <p class="text-xs text-slate-400 max-w-2xl">
+          Complete photographic audit trail. Review every 10-second post-load frame analyzed by Google AI Studio Gemini models, examine reasoning outputs, and verify detection accuracy.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <button id="openLegalizedModalBtn" class="bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-700/60 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold transition-all shadow-sm">
+          <span>🛡️</span> Legalized Links (<span id="legalizedCount">0</span>)
+        </button>
+        <a href="/api/history/export/csv" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold transition-all" download>
+          <span>📥</span> Export Audits (CSV)
+        </a>
+        <button id="refreshAiAuditsBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold transition-all">
+          <span>🔄</span> Refresh Stream
+        </button>
+      </div>
+    </div>
+
+    <!-- AI Metric Cards Bar -->
+    <div class="bg-[#080d19] border-b border-slate-800 px-4 lg:px-8 py-3">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+        
+        <div class="bg-slate-900 border border-slate-800 p-3 rounded-lg shadow-sm">
+          <div class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Frames Inspected</div>
+          <div id="statAiTotalImages" class="font-mono text-xl font-bold text-white mt-1">0</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">10s post-load captures</div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 p-3 rounded-lg shadow-sm">
+          <div class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Violations Flagged</div>
+          <div id="statAiViolations" class="font-mono text-xl font-bold text-rose-400 mt-1">0</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Flagged by Gemini / Heuristics</div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 p-3 rounded-lg shadow-sm">
+          <div class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Compliant / Safe</div>
+          <div id="statAiClean" class="font-mono text-xl font-bold text-emerald-400 mt-1">0</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Approved academic browsing</div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 p-3 rounded-lg shadow-sm">
+          <div class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Active Vision Engine</div>
+          <div id="statAiActiveEngine" class="font-mono text-sm font-bold text-blue-400 mt-1 truncate">Google AI Studio</div>
+          <div id="statAiModelSubtitle" class="text-[10px] text-slate-500 mt-0.5 truncate">Gemini Vision (Free Tier)</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- AI Filter & Search Toolbar -->
+    <div class="bg-[#090e1a] border-b border-slate-800 px-4 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs">
+      
+      <!-- Category Filter Chips -->
+      <div class="flex items-center flex-wrap gap-1.5">
+        <button class="ai-filter-btn active px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 font-semibold" data-filter="all">All Frames (<span id="filterAiAllCount" class="font-mono">0</span>)</button>
+        <button class="ai-filter-btn px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 font-semibold" data-filter="flagged">🚨 Flagged (<span id="filterAiFlaggedCount" class="font-mono text-rose-400">0</span>)</button>
+        <button class="ai-filter-btn px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 font-semibold" data-filter="clean">✅ Clean (<span id="filterAiCleanCount" class="font-mono text-emerald-400">0</span>)</button>
+        <button class="ai-filter-btn px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 font-semibold" data-filter="GAMING">🎮 Gaming</button>
+        <button class="ai-filter-btn px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 font-semibold" data-filter="SOCIAL_MEDIA">📱 Social Media</button>
+        <button class="ai-filter-btn px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 font-semibold" data-filter="ADULT_CONTENT">🔞 Adult Content</button>
+        <button class="ai-filter-btn px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 font-semibold" data-filter="LEISURE_READING">📖 Leisure Reading</button>
+      </div>
+
+      <!-- AI Search Input -->
+      <div class="relative w-full sm:w-80">
+        <input type="text" id="aiAuditSearchInput" placeholder="Search student, domain, keyword or AI reply..." class="w-full bg-slate-900 border border-slate-800 focus:border-blue-500 text-white px-3 py-1.5 rounded-lg text-xs outline-none placeholder-slate-500">
+      </div>
+
+    </div>
+
+    <!-- AI Audits Grid -->
+    <main class="flex-1 p-4 lg:p-6 overflow-y-auto">
+      <div id="aiAuditsContainer" class="ai-audits-grid">
+        <!-- AI audit cards dynamically injected here -->
+      </div>
+      
+      <div id="aiAuditsEmptyState" class="empty-state py-20 flex flex-col items-center justify-center text-center text-slate-400" style="display:none;">
+        <div class="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-3xl mb-3 shadow-xl">
+          🤖
+        </div>
+        <h3 class="text-lg font-bold text-white mb-1">No AI Visual Audits Recorded Yet</h3>
+        <p class="text-xs text-slate-400 max-w-sm">
+          When students browse web pages on lab tablets, a 10-second post-load snapshot is submitted to Google AI Studio Gemini for visual inspection and logged here.
+        </p>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- VIEW 5: Comprehensive Browsing History & Web Activity Audit   -->
+  <!-- ============================================================ -->
+  <div id="browsingHistoryView" class="view-panel flex-1 flex flex-col" style="display:none;">
+
+    <!-- Browsing History Header -->
+    <div class="bg-[#0b101d] border-b border-slate-800 px-4 lg:px-8 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-blue-400 text-lg">📜</span>
+          <h2 class="text-lg font-bold text-white tracking-tight">Comprehensive Browsing History & Web Audit Logs</h2>
+        </div>
+        <p class="text-xs text-slate-400 max-w-2xl">
+          Full persistent record of every website browsed across all workstation tablets. Filter by specific tablet or student account, or review the complete institutional timeline.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <a id="exportHistoryCsvBtn" href="/api/browsing-history/export/csv" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold transition-all shadow-sm" download>
+          <span>📥</span> Export History (CSV)
+        </a>
+        <button id="refreshHistoryBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold transition-all">
+          <span>🔄</span> Refresh Logs
+        </button>
+      </div>
+    </div>
+
+    <!-- Metric Cards Bar -->
+    <div class="bg-[#080d19] border-b border-slate-800 px-4 lg:px-8 py-3">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+        
+        <div class="bg-slate-900 border border-slate-800 p-3 rounded-lg shadow-sm">
+          <div class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Total URLs Browsed</div>
+          <div id="statHistTotalVisits" class="font-mono text-xl font-bold text-white mt-1">0</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Across all tablets & sessions</div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 p-3 rounded-lg shadow-sm">
+          <div class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Unique Domains Visited</div>
+          <div id="statHistUniqueDomains" class="font-mono text-xl font-bold text-blue-400 mt-1">0</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Distinct websites accessed</div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 p-3 rounded-lg shadow-sm">
+          <div class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Tablets Logged</div>
+          <div id="statHistActiveTablets" class="font-mono text-xl font-bold text-emerald-400 mt-1">0</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Workstations with history</div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 p-3 rounded-lg shadow-sm">
+          <div class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Students Logged</div>
+          <div id="statHistActiveStudents" class="font-mono text-xl font-bold text-amber-400 mt-1">0</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Registered accounts tracked</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Filter & View Mode Toolbar -->
+    <div class="bg-[#090e1a] border-b border-slate-800 px-4 lg:px-8 py-3 flex flex-col gap-3 text-xs">
+      
+      <!-- Top Row: Mode Switcher & Quick Reset -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        
+        <!-- View Mode Buttons -->
+        <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+          <button id="histModeAllBtn" class="hist-mode-btn active px-3 py-1.5 rounded-md font-semibold transition-all flex items-center gap-1.5 bg-blue-600 text-white shadow-sm" data-mode="all">
+            <span>🌐</span> <span>All Activity Stream</span>
+          </button>
+          <button id="histModeTabletBtn" class="hist-mode-btn px-3 py-1.5 rounded-md font-semibold transition-all flex items-center gap-1.5 text-slate-400 hover:text-white" data-mode="tablet">
+            <span>📱</span> <span>Tablet-Based History</span>
+          </button>
+          <button id="histModeUserBtn" class="hist-mode-btn px-3 py-1.5 rounded-md font-semibold transition-all flex items-center gap-1.5 text-slate-400 hover:text-white" data-mode="user">
+            <span>👤</span> <span>Student-Based History</span>
+          </button>
+          <button id="histModeDomainsBtn" class="hist-mode-btn px-3 py-1.5 rounded-md font-semibold transition-all flex items-center gap-1.5 text-slate-400 hover:text-white" data-mode="domains">
+            <span>📊</span> <span>Domains by Day</span>
+          </button>
+        </div>
+
+        <!-- Reset Filters Button -->
+        <button id="histResetFiltersBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1 font-semibold transition-all self-start sm:self-auto" style="display:none;">
+          <span>✕</span> <span>Reset Filters</span>
+        </button>
+      </div>
+
+      <!-- Bottom Row: Filter Dropdowns & Search Box -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        
+        <!-- Tablet Filter Dropdown -->
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-400 mb-1">Filter by Tablet:</label>
+          <select id="histTabletSelect" class="w-full bg-slate-900 border border-slate-800 focus:border-blue-500 text-white px-2.5 py-1.5 rounded-lg outline-none text-xs">
+            <option value="all">All Tablets (Fleet-wide)</option>
+          </select>
+        </div>
+
+        <!-- Student Filter Dropdown -->
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-400 mb-1">Filter by Student:</label>
+          <select id="histStudentSelect" class="w-full bg-slate-900 border border-slate-800 focus:border-blue-500 text-white px-2.5 py-1.5 rounded-lg outline-none text-xs">
+            <option value="all">All Students</option>
+          </select>
+        </div>
+
+        <!-- Class Filter Dropdown -->
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-400 mb-1">Filter by Class:</label>
+          <select id="histClassSelect" class="w-full bg-slate-900 border border-slate-800 focus:border-blue-500 text-white px-2.5 py-1.5 rounded-lg outline-none text-xs">
+            <option value="all">All Classes</option>
+          </select>
+        </div>
+
+        <!-- Date Filter Dropdown -->
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-400 mb-1">Date Period:</label>
+          <select id="histDateSelect" class="w-full bg-slate-900 border border-slate-800 focus:border-blue-500 text-white px-2.5 py-1.5 rounded-lg outline-none text-xs">
+            <option value="all">All Time</option>
+            <option value="today">Today</option>
+            <option value="yesterday">Yesterday</option>
+          </select>
+        </div>
+
+        <!-- Search Input -->
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-400 mb-1">Keyword Search:</label>
+          <input type="text" id="histSearchInput" placeholder="Search URL, title, student, or roll..." class="w-full bg-slate-900 border border-slate-800 focus:border-blue-500 text-white px-2.5 py-1.5 rounded-lg outline-none text-xs placeholder-slate-500">
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Active Target Scope Banner (shown when filtering by a specific tablet or student) -->
+    <div id="histScopeBanner" class="bg-blue-950/30 border-b border-blue-900/40 px-4 lg:px-8 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" style="display:none;">
+      <div class="flex items-center gap-2">
+        <span id="histScopeIcon" class="text-base">📱</span>
+        <div>
+          <span class="text-slate-400 text-[11px]">Active Filter:</span>
+          <strong id="histScopeTitle" class="text-white ml-1">Tablet-01</strong>
+          <span id="histScopeBadge" class="ml-2 font-mono text-[10px] bg-blue-900/60 text-blue-200 border border-blue-700/60 px-2 py-0.5 rounded-full"></span>
+        </div>
+      </div>
+      <div id="histScopeStats" class="text-[11px] text-slate-400 flex items-center gap-3">
+        <!-- Scope stats injected here -->
+      </div>
+    </div>
+
+    <!-- History Logs Table & Timeline Area -->
+    <main class="flex-1 p-4 lg:p-6 overflow-y-auto">
+      
+      <!-- Domains by Day View -->
+      <div id="browsingDomainsByDayContainer" class="space-y-4" style="display:none;"></div>
+
+      <div id="browsingHistoryTableWrapper" class="border border-slate-800 rounded-xl overflow-hidden bg-slate-900/60 shadow-xl">
+        <table class="history-table w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-950/80 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
+              <th class="py-3 px-4 w-36">Time & Date</th>
+              <th class="py-3 px-4 w-44">Workstation</th>
+              <th class="py-3 px-4 w-52">Student Account</th>
+              <th class="py-3 px-4">Visited Website & Page Title</th>
+              <th class="py-3 px-4 w-44">Domain</th>
+              <th class="py-3 px-4 w-28 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="browsingHistoryTableBody" class="divide-y divide-slate-800/60">
+            <!-- Rows dynamically injected here -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="browsingHistoryEmptyState" class="empty-state py-20 flex flex-col items-center justify-center text-center text-slate-400" style="display:none;">
+        <div class="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-3xl mb-3 shadow-xl">
+          📜
+        </div>
+        <h3 class="text-lg font-bold text-white mb-1">No Browsing Records Found</h3>
+        <p class="text-xs text-slate-400 max-w-sm" id="histEmptyStateDesc">
+          When students browse websites on lab workstation tablets, every URL, document title, and timestamp is logged here in real time.
+        </p>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL 1: Focus / Expanded Tablet Inspection Console          -->
+  <!-- ============================================================ -->
+  <div id="focusModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-content bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      
+      <!-- Modal Header -->
+      <div class="modal-header bg-slate-950 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="modal-title-row flex items-center gap-3">
+          <span class="status-indicator w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" id="modalStatusDot"></span>
+          <h2 id="modalTabletName" class="text-base font-bold text-white tracking-tight">Workstation Device</h2>
+          <span class="device-chip font-mono text-xs bg-slate-800 border border-slate-700 px-2 py-0.5 rounded text-slate-400" id="modalDeviceId">tablet-xxxx</span>
+        </div>
+        <button id="closeModalBtn" class="close-btn text-2xl text-slate-400 hover:text-white transition-colors leading-none">&times;</button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body flex-1 flex flex-col lg:flex-row overflow-hidden">
+        
+        <!-- Live Video Preview Canvas Container -->
+        <div class="modal-screen-container flex-1 bg-black relative flex items-center justify-center p-2">
+          <canvas id="modalCanvas" class="max-w-full max-h-full object-contain"></canvas>
+          <div class="screen-overlay-badges absolute top-4 left-4 flex gap-2">
+            <span class="badge fps-badge font-mono text-xs bg-black/80 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded" id="modalFpsBadge">0 FPS</span>
+            <span class="badge res-badge font-mono text-xs bg-black/80 text-slate-300 border border-slate-700 px-2.5 py-1 rounded" id="modalResBadge">960 x 600</span>
+          </div>
+        </div>
+
+        <!-- Right Control Sidebar -->
+        <div class="modal-sidebar w-full lg:w-96 bg-[#0c1220] border-t lg:border-t-0 lg:border-l border-slate-800 p-5 overflow-y-auto flex flex-col gap-5 text-xs">
+          
+          <!-- Active Student Identification -->
+          <div class="sidebar-section border-b border-slate-800/80 pb-4">
+            <div class="section-header-row flex items-center justify-between mb-2">
+              <h3 class="font-bold uppercase tracking-wider text-[11px] text-slate-400">Authenticated Student</h3>
+              <span id="modalStudentStatusBadge" class="badge bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-semibold text-[10px]">No student</span>
+            </div>
+            <div class="info-grid flex flex-col gap-1.5 text-slate-300">
+              <div class="info-row flex justify-between"><span class="text-slate-500 font-medium">Name:</span> <span id="modalStudentName" class="font-semibold text-white">-</span></div>
+              <div class="info-row flex justify-between"><span class="text-slate-500 font-medium">Roll No:</span> <span id="modalStudentRoll" class="font-mono font-semibold text-blue-400">-</span></div>
+              <div class="info-row flex justify-between"><span class="text-slate-500 font-medium">Class:</span> <span id="modalStudentClass" class="font-semibold text-amber-300">-</span></div>
+            </div>
+            <div class="button-row flex gap-2 mt-3">
+              <button id="modalKickStudentBtn" class="flex-1 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/60 py-1.5 rounded-lg font-semibold transition-all">
+                Logout Session
+              </button>
+              <button id="modalBanStudentBtn" class="flex-1 bg-rose-600 hover:bg-rose-500 text-white py-1.5 rounded-lg font-bold transition-all shadow-sm">
+                🚫 Suspend User
+              </button>
+            </div>
+            <button id="modalViewTabletHistoryBtn" class="w-full mt-2 bg-slate-900 hover:bg-slate-800 text-blue-400 hover:text-white border border-slate-700/80 py-1.5 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5">
+              <span>📜</span> <span>View Tablet Browsing History</span>
+            </button>
+            <button id="modalIssueFineBtn" type="button" class="w-full mt-2 bg-amber-500 hover:bg-amber-600 text-slate-950 py-2 rounded-lg font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm">
+              <span>⚖️</span> <span>Issue Fine from Current Frame</span>
+            </button>
+          </div>
+
+          <!-- Hardware & Network Telemetry -->
+          <div class="sidebar-section border-b border-slate-800/80 pb-4">
+            <h3 class="font-bold uppercase tracking-wider text-[11px] text-slate-400 mb-2">Hardware Telemetry</h3>
+            <div class="form-group mb-2">
+              <label class="text-[11px] text-slate-400 block mb-1">Friendly Workstation Label:</label>
+              <div class="input-with-button flex gap-2">
+                <input type="text" id="renameInput" placeholder="e.g. Lab Tablet 01" class="flex-1 bg-slate-900 border border-slate-800 focus:border-blue-500 text-white px-2.5 py-1.5 rounded-lg outline-none">
+                <button id="saveRenameBtn" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg font-semibold transition-all">Save</button>
+              </div>
+            </div>
+            <div class="info-grid flex flex-col gap-1.5 text-slate-300 font-mono text-[11px]">
+              <div class="info-row flex justify-between"><span class="text-slate-500 font-sans">Model:</span> <span id="modalModel" class="text-slate-200">-</span></div>
+              <div class="info-row flex justify-between"><span class="text-slate-500 font-sans">OS:</span> <span id="modalOs" class="text-slate-200">-</span></div>
+              <div class="info-row flex justify-between"><span class="text-slate-500 font-sans">IP Address:</span> <span id="modalIp" class="text-blue-400">-</span></div>
+              <div class="info-row flex justify-between"><span class="text-slate-500 font-sans">Battery:</span> <span id="modalBattery" class="text-slate-200">-</span></div>
+            </div>
+          </div>
+
+          <!-- Screen Lock Control -->
+          <div class="sidebar-section border-b border-slate-800/80 pb-4">
+            <div class="section-header-row flex items-center justify-between mb-2">
+              <h3 class="font-bold uppercase tracking-wider text-[11px] text-slate-400">Screen Lock Directive</h3>
+              <span id="modalLockBadge" class="lock-status-badge unlocked text-[10px] px-2 py-0.5 rounded font-bold">Unlocked</span>
+            </div>
+            <div class="form-group mb-2">
+              <input type="text" id="lockMessageInput" placeholder="Lock notice (e.g. 'Attention required: Examination in progress')" class="w-full bg-slate-900 border border-slate-800 focus:border-blue-500 text-white px-2.5 py-1.5 rounded-lg outline-none text-xs">
+            </div>
+            <div class="button-row flex gap-2">
+              <button id="lockTabletBtn" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-1.5 rounded-lg transition-all shadow-sm" title="Locks this workstation screen and persists across restarts">🔒 Lock Device</button>
+              <button id="unlockTabletBtn" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 py-1.5 rounded-lg font-semibold transition-all">🔓 Unlock Device</button>
+            </div>
+          </div>
+
+          <!-- Remote Tab Navigation & Tab Locking -->
+          <div class="sidebar-section border-b border-slate-800/80 pb-4">
+            <h3 class="font-bold uppercase tracking-wider text-[11px] text-slate-400 mb-2">Active Web Session</h3>
+            <div class="url-display-card bg-slate-950 border border-slate-800 p-2.5 rounded-lg mb-2">
+              <div class="url-title font-semibold text-white truncate" id="modalActiveTitle">No title</div>
+              <a href="#" target="_blank" class="url-link text-[11px] text-blue-400 hover:underline truncate block font-mono" id="modalActiveUrl">about:blank</a>
+            </div>
+            <div class="form-group mb-2">
+              <div class="input-with-button flex gap-2">
+                <input type="text" id="openTabUrlInput" placeholder="https://example.com" class="flex-1 bg-slate-900 border border-slate-800 focus:border-blue-500 text-white px-2.5 py-1.5 rounded-lg outline-none font-mono text-xs">
+                <button id="openTabBtn" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg font-semibold transition-all">Open Tab</button>
+              </div>
+            </div>
+            <button id="closeActiveTabBtn" class="w-full bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/60 py-1.5 rounded-lg font-semibold transition-all mb-3">
+              ❌ Close Active Tab
+            </button>
+
+            <!-- Tab Lock Directives -->
+            <div class="pt-3 border-t border-slate-800/70">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tab Lock Directive:</span>
+                <span id="modalTabLockBadge" class="text-[10px] px-2 py-0.5 rounded font-bold bg-slate-800 text-slate-400">Tab Unlocked</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 mb-2">
+                <button id="lockTabBtn" class="bg-indigo-950/60 hover:bg-indigo-900/80 text-indigo-200 border border-indigo-700/60 py-1.5 rounded-lg font-semibold transition-all flex items-center justify-center gap-1" title="Lock the current active tab">
+                  <span>🔒</span> Lock Tab
+                </button>
+                <button id="unlockTabBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 py-1.5 rounded-lg font-semibold transition-all flex items-center justify-center gap-1" title="Unlock the current tab">
+                  <span>🔓</span> Unlock Tab
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="lockAllTabsBtn" class="bg-indigo-900/40 hover:bg-indigo-800/60 text-indigo-300 border border-indigo-600/50 py-1.5 rounded-lg font-semibold text-[11px] transition-all flex items-center justify-center gap-1" title="Lock all tabs & persist across reboots">
+                  <span>🔒</span> Lock All Tabs
+                </button>
+                <button id="unlockAllTabsBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 py-1.5 rounded-lg font-semibold text-[11px] transition-all flex items-center justify-center gap-1" title="Unlock all tabs">
+                  <span>🔓</span> Unlock All
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom Popup Notification -->
+          <div class="sidebar-section border-b border-slate-800/80 pb-4">
+            <h3 class="font-bold uppercase tracking-wider text-[11px] text-slate-400 mb-2">Administrative Popup</h3>
+            <div class="form-group mb-2">
+              <input type="text" id="popupTitleInput" placeholder="Alert Title (e.g. Lab Advisory)" class="w-full bg-slate-900 border border-slate-800 focus:border-blue-500 text-white px-2.5 py-1.5 rounded-lg outline-none">
+            </div>
+            <div class="form-group mb-2">
+              <textarea id="popupMessageInput" rows="2" placeholder="Administrative message text..." class="w-full bg-slate-900 border border-slate-800 focus:border-blue-500 text-white px-2.5 py-1.5 rounded-lg outline-none resize-none"></textarea>
+            </div>
+            <button id="sendPopupBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-1.5 rounded-lg font-semibold transition-all">
+              📢 Transmit Popup
+            </button>
+          </div>
+
+          <!-- Stream Tuning & Actions -->
+          <div class="sidebar-section">
+            <h3 class="font-bold uppercase tracking-wider text-[11px] text-slate-400 mb-2">Telemetry Tuning</h3>
+            <div class="control-row mb-2">
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>Target FPS:</span>
+                <strong id="fpsVal" class="font-mono text-white">10</strong>
+              </div>
+              <input type="range" id="fpsSlider" min="2" max="25" value="10" class="w-full accent-blue-500">
+            </div>
+            <div class="control-row mb-3">
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>JPEG Compression Quality:</span>
+                <strong id="qualityVal" class="font-mono text-white">70</strong>%
+              </div>
+              <input type="range" id="qualitySlider" min="30" max="95" value="70" class="w-full accent-blue-500">
+            </div>
+            <div class="flex gap-2">
+              <button id="applyConfigBtn" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 py-1.5 rounded-lg font-semibold transition-all">Apply Settings</button>
+              <button id="screenshotBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg font-semibold transition-all" title="Capture high-resolution screenshot">📸 Snapshot</button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ============================================================ -->
+  <!-- MODAL 2: Photographic Evidence & AI Inspection Zoom Modal    -->
+  <!-- ============================================================ -->
+  <div id="proofZoomModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-content proof-zoom-content bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden max-w-4xl w-full">
+      
+      <div class="modal-header bg-slate-950 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 id="zoomTitle" class="text-base font-bold text-white tracking-tight flex items-center gap-2">
+          <span>🔍</span> AI Vision Inspection & Photographic Evidence
+        </h3>
+        <button id="closeZoomBtn" class="close-btn text-2xl text-slate-400 hover:text-white leading-none">&times;</button>
+      </div>
+
+      <div class="proof-zoom-body p-6 flex flex-col items-center gap-4 max-h-[82vh] overflow-y-auto">
+        <div class="w-full bg-black rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center p-1">
+          <img id="zoomImage" src="" alt="Proof Snapshot" class="max-h-[50vh] object-contain rounded-lg">
+        </div>
+        <div class="zoom-meta w-full" id="zoomMeta"></div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ============================================================ -->
+  <!-- MODAL 3: Register New Student Modal                          -->
+  <!-- ============================================================ -->
+  <div id="addStudentModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-content form-modal-content bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden max-w-md w-full">
+      
+      <div class="modal-header bg-slate-950 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white tracking-tight flex items-center gap-2">
+          <span>👥</span> Register New Student
+        </h3>
+        <button id="closeAddStudentBtn" class="close-btn text-2xl text-slate-400 hover:text-white leading-none">&times;</button>
+      </div>
+
+      <form id="addStudentForm" class="modal-form p-6 flex flex-col gap-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-400 mb-1">Full Student Name:</label>
+          <input type="text" id="newStudentFullName" required placeholder="e.g. Alex Morgan" class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white px-3 py-2 rounded-lg outline-none">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-400 mb-1">Roll / Identification Number:</label>
+          <input type="text" id="newStudentRollNo" required placeholder="e.g. CS22-045" class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white px-3 py-2 rounded-lg outline-none font-mono">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-400 mb-1">Class / Grade (e.g. 10, 5, 4):</label>
+          <input type="text" id="newStudentClass" required placeholder="e.g. 10, 5, 4" class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white px-3 py-2 rounded-lg outline-none font-mono">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-400 mb-1">Username / Login ID:</label>
+          <input type="text" id="newStudentUsername" required placeholder="e.g. alex.morgan" class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white px-3 py-2 rounded-lg outline-none font-mono">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-400 mb-1">Password:</label>
+          <input type="password" id="newStudentPassword" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white px-3 py-2 rounded-lg outline-none font-mono">
+        </div>
+
+        <input type="hidden" id="newStudentDept" value="">
+
+        <div class="modal-actions flex justify-end gap-2.5 mt-3 pt-3 border-t border-slate-800">
+          <button type="button" id="cancelAddStudentBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-lg font-semibold transition-all">Cancel</button>
+          <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-bold shadow-md shadow-blue-700/20 transition-all">Register Account</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+
+  <!-- ============================================================ -->
+  <!-- MODAL: Edit Student Account Modal                            -->
+  <!-- ============================================================ -->
+  <div id="editStudentModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-content form-modal-content bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden max-w-md w-full">
+      
+      <div class="modal-header bg-slate-950 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-blue-400 text-lg">✏️</span>
+          <div>
+            <h3 class="text-base font-bold text-white tracking-tight">Edit Student Account</h3>
+            <p id="editStudentBadge" class="text-[11px] text-slate-400 font-mono"></p>
+          </div>
+        </div>
+        <button id="closeEditStudentBtn" class="close-btn text-2xl text-slate-400 hover:text-white leading-none">&times;</button>
+      </div>
+
+      <form id="editStudentForm" class="modal-form p-6 flex flex-col gap-3.5 text-xs">
+        <input type="hidden" id="editStudentId" value="">
+
+        <div>
+          <label class="block font-semibold text-slate-400 mb-1">Full Student Name:</label>
+          <input type="text" id="editStudentFullName" required placeholder="e.g. Arunachalam S." class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white px-3 py-2 rounded-lg outline-none font-medium">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-400 mb-1">Roll / Identification Number:</label>
+          <input type="text" id="editStudentRollNo" required placeholder="e.g. CS24-445" class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white px-3 py-2 rounded-lg outline-none font-mono">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-400 mb-1">Class / Grade (e.g. 10, 5, 4):</label>
+          <input type="text" id="editStudentClass" placeholder="e.g. 10, 5, 4" class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white px-3 py-2 rounded-lg outline-none font-mono">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-400 mb-1">Username / Login ID:</label>
+          <input type="text" id="editStudentUsername" required placeholder="e.g. 445" class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white px-3 py-2 rounded-lg outline-none font-mono">
+          <p id="editStudentUsernameNote" class="text-[10px] text-slate-500 mt-1">For domain accounts, this matches the Active Directory / TrueNAS sAMAccountName.</p>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-400 mb-1">Change Password (Optional):</label>
+          <input type="password" id="editStudentPassword" placeholder="Leave blank to keep current password" class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white px-3 py-2 rounded-lg outline-none font-mono">
+          <p id="editStudentPasswordHelp" class="text-[10px] text-slate-500 mt-1">Leave blank to keep unchanged.</p>
+        </div>
+
+        <div class="modal-actions flex items-center justify-between mt-3 pt-3 border-t border-slate-800">
+          <button type="button" id="editStudentDeleteBtn" class="bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/60 px-3.5 py-2 rounded-lg font-semibold transition-all flex items-center gap-1.5">
+            <span>🗑️</span> Delete Account
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="cancelEditStudentBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-lg font-semibold transition-all">Cancel</button>
+            <button type="submit" id="saveEditStudentBtn" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-bold shadow-md shadow-blue-700/20 transition-all flex items-center gap-1.5">
+              <span>💾</span> Save Changes
+            </button>
+          </div>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+
+  <!-- ============================================================ -->
+  <!-- MODAL: Grant Temporary Student Pass (Exception) Modal         -->
+  <!-- ============================================================ -->
+  <div id="grantPassModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-content form-modal-content bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden max-w-md w-full">
+      
+      <div class="modal-header bg-slate-950 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-amber-400 text-lg">⏱️</span>
+          <div>
+            <h3 class="text-base font-bold text-white tracking-tight">Temporary Student Access Pass</h3>
+            <p class="text-[11px] text-slate-400">Permit individual student access during class block</p>
+          </div>
+        </div>
+        <button id="closeGrantPassBtn" class="close-btn text-2xl text-slate-400 hover:text-white leading-none">&times;</button>
+      </div>
+
+      <form id="grantPassForm" class="modal-form p-6 flex flex-col gap-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1.5">Select Student:</label>
+          <select id="passStudentSelect" required class="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 text-white px-3 py-2 rounded-lg outline-none font-medium">
+            <!-- Dynamically populated -->
+          </select>
+          <p id="passStudentClassInfo" class="text-[10px] text-slate-400 mt-1"></p>
+        </div>
+
+        <!-- Active pass status notice if already granted -->
+        <div id="passExistingNotice" class="hidden bg-amber-950/40 border border-amber-500/40 rounded-lg p-3 text-amber-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="font-bold text-amber-300">Active Pass In Effect</span>
+              <p id="passExistingDetails" class="text-[11px] text-amber-200/90 mt-0.5"></p>
+            </div>
+            <button type="button" id="revokeExistingPassBtn" class="bg-rose-950/60 hover:bg-rose-900 text-rose-300 border border-rose-800/80 px-2.5 py-1 rounded text-xs font-semibold transition-all">
+              Revoke Pass
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1.5">Pass Duration:</label>
+          <div class="grid grid-cols-5 gap-1.5 mb-2">
+            <button type="button" class="duration-preset-btn bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/60 text-slate-300 py-1.5 rounded-lg text-center font-mono font-semibold transition-all" data-minutes="15">15m</button>
+            <button type="button" class="duration-preset-btn bg-amber-500/20 border border-amber-500/60 text-amber-300 py-1.5 rounded-lg text-center font-mono font-semibold transition-all" data-minutes="30">30m</button>
+            <button type="button" class="duration-preset-btn bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/60 text-slate-300 py-1.5 rounded-lg text-center font-mono font-semibold transition-all" data-minutes="45">45m</button>
+            <button type="button" class="duration-preset-btn bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/60 text-slate-300 py-1.5 rounded-lg text-center font-mono font-semibold transition-all" data-minutes="60">1h</button>
+            <button type="button" class="duration-preset-btn bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/60 text-slate-300 py-1.5 rounded-lg text-center font-mono font-semibold transition-all" data-minutes="120">2h</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" id="passDurationInput" min="1" max="1440" value="30" required class="w-24 bg-slate-950 border border-slate-800 focus:border-amber-500 text-white px-3 py-1.5 rounded-lg outline-none font-mono text-center">
+            <span class="text-slate-400 text-xs">minutes (1 min - 24 hours)</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Reason / Purpose (Optional):</label>
+          <input type="text" id="passReasonInput" placeholder="e.g. Special reading assignment, exam review" class="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 text-white px-3 py-2 rounded-lg outline-none font-medium">
+        </div>
+
+        <div class="modal-actions flex items-center justify-end gap-2.5 mt-2 pt-3 border-t border-slate-800">
+          <button type="button" id="cancelGrantPassBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-lg font-semibold transition-all">Cancel</button>
+          <button type="submit" id="submitGrantPassBtn" class="bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold px-4 py-2 rounded-lg shadow-md shadow-amber-600/20 transition-all flex items-center gap-1.5">
+            <span>⏱️</span> Grant Pass
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+
+  <!-- ============================================================ -->
+  <!-- MODAL 4: Bulk CSV / Excel Import Modal                       -->
+  <!-- ============================================================ -->
+  <div id="bulkImportModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-content form-modal-content bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden max-w-xl w-full">
+      
+      <div class="modal-header bg-slate-950 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white tracking-tight flex items-center gap-2">
+          <span>📥</span> Bulk Student Roster Import (CSV / Excel)
+        </h3>
+        <button id="closeBulkImportBtn" class="close-btn text-2xl text-slate-400 hover:text-white leading-none">&times;</button>
+      </div>
+
+      <div class="modal-form p-6 flex flex-col gap-3 text-xs">
+        <div class="bg-slate-950 border border-slate-800 p-3.5 rounded-lg text-slate-400 leading-relaxed flex items-center justify-between gap-3">
+          <div>
+            <strong class="text-slate-200">Required CSV Column Format:</strong><br>
+            <code class="font-mono text-blue-400 text-[11px]">RollNo, FullName, Username, Class</code>
+            <span class="text-[10px] text-slate-500 block mt-0.5">Password is NOT imported. Credentials validate live via Active Directory / TrueNAS domain controller.</span>
+          </div>
+          <a href="/api/users/template/csv" download="student_import_template.csv" class="bg-slate-800 hover:bg-slate-700 text-blue-400 hover:text-white border border-slate-700 px-3 py-1.5 rounded-lg font-semibold text-[11px] transition-all flex items-center gap-1.5 flex-shrink-0">
+            <span>📥</span> Download Template
+          </a>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-400 mb-1">Select .CSV Roster File:</label>
+          <input type="file" id="bulkCsvFileInput" accept=".csv,text/csv,text/plain" class="w-full bg-slate-950 border border-slate-800 text-slate-300 p-2 rounded-lg text-xs file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-400 mb-1">Or Paste CSV Data Directly:</label>
+          <textarea id="bulkCsvText" rows="6" placeholder="CS24-101,Aarav Kumar,aarav.k,10&#10;CS24-102,Diya Sen,diya.s,5&#10;CS24-445,Arunachalam S,445,10" class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white font-mono text-[11px] p-3 rounded-lg outline-none"></textarea>
+        </div>
+
+        <div class="modal-actions flex justify-end gap-2.5 mt-2 pt-3 border-t border-slate-800">
+          <button type="button" id="cancelBulkImportBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-lg font-semibold transition-all">Cancel</button>
+          <button type="button" id="submitBulkImportBtn" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-bold shadow-md shadow-blue-700/20 transition-all flex items-center gap-1.5">
+            <span>⚡</span> Import Roster
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ============================================================ -->
+  <!-- MODAL 5: Google AI Studio (Free Gemini Vision) Config        -->
+  <!-- ============================================================ -->
+  <div id="aiConfigModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-content form-modal-content bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden max-w-lg w-full">
+      
+      <div class="modal-header bg-slate-950 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white tracking-tight flex items-center gap-2">
+          <span>🤖</span> Google AI Studio (Free Gemini Vision Engine)
+        </h3>
+        <button id="closeAiConfigBtn" class="close-btn text-2xl text-slate-400 hover:text-white leading-none">&times;</button>
+      </div>
+
+      <div class="modal-form p-6 flex flex-col gap-3.5 text-xs">
+        
+        <!-- Free Tier Info Callout -->
+        <div class="bg-blue-950/40 border border-blue-600/30 rounded-xl p-3 text-slate-300 leading-relaxed">
+          <div class="flex items-center gap-1.5 font-bold text-blue-400 mb-1">
+            <span>💡</span> 100% Free Developer Tier (No Credit Card Required)
+          </div>
+          <div class="text-[11px] text-slate-400">
+            • 15 Requests/Min &bull; 1,500 Requests/Day &bull; 1M Token Context<br>
+            • Generate your free key in 30 seconds at <a href="https://aistudio.google.com" target="_blank" class="text-blue-400 underline hover:text-blue-300 font-semibold">aistudio.google.com</a> &rarr; <em>Get API key</em>.
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-400 mb-1">Google AI Studio API Key:</label>
+          <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." autocomplete="off" class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white font-mono px-3 py-2 rounded-lg outline-none">
+          <div class="flex justify-between items-center mt-1">
+            <span id="aiKeyStatusHint" class="text-[11px] text-slate-500">No key configured (using local heuristics)</span>
+            <button type="button" id="toggleAiKeyVisibilityBtn" class="text-[11px] text-blue-400 hover:underline">👁️ Show Key</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-400 mb-1">Vision Model Selection:</label>
+          <input type="text" id="geminiModelInput" list="modelPresets" value="gemini-1.5-flash" placeholder="e.g. gemini-3.8-flash or gemini-3.5-flash-lite" class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white font-mono px-3 py-2 rounded-lg outline-none">
+          <datalist id="modelPresets">
+            <option value="gemini-3.8-flash">Gemini 3.8 Flash (High Vision Accuracy &amp; Deep Reasoning)</option>
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Rapid Response &amp; Free Quota Friendly)</option>
+            <option value="gemini-2.0-flash">Gemini 2.0 Flash (Next-Gen Multimodal)</option>
+            <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash-Lite (Ultra Lightweight)</option>
+            <option value="gemini-1.5-flash">Gemini 1.5 Flash (Production Standard)</option>
+            <option value="gemini-1.5-flash-8b">Gemini 1.5 Flash-8B (High Speed)</option>
+          </datalist>
+          <div class="text-[11px] text-slate-500 mt-1">
+            Recommend <strong>gemini-3.5-flash-lite</strong> for instantaneous feedback, or <strong>gemini-3.8-flash</strong> for complex web canvas inspection.
+          </div>
+        </div>
+
+        <div id="aiTestResultBox" style="display:none;" class="p-3 rounded-lg text-xs leading-relaxed"></div>
+
+        <div class="modal-actions flex justify-end gap-2.5 mt-2 pt-3 border-t border-slate-800">
+          <button type="button" id="cancelAiConfigBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-lg font-semibold transition-all">Cancel</button>
+          <button type="button" id="saveAiConfigBtn" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-bold shadow-md shadow-blue-700/20 transition-all flex items-center gap-1.5">
+            <span>⚡</span> Save & Test Connection
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ============================================================ -->
+  <!-- MODAL 6: Active Directory & TrueNAS Domain Configuration     -->
+  <!-- ============================================================ -->
+  <div id="adConfigModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-content form-modal-content bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden max-w-lg w-full">
+      <div class="modal-header bg-slate-950 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white tracking-tight flex items-center gap-2">
+          <span>🏢</span> Active Directory & TrueNAS Domain Authentication
+        </h3>
+        <button id="closeAdConfigBtn" class="close-btn text-2xl text-slate-400 hover:text-white leading-none">&times;</button>
+      </div>
+
+      <div class="modal-form p-6 flex flex-col gap-3.5 text-xs">
+        <div class="bg-indigo-950/40 border border-indigo-600/30 rounded-xl p-3 text-slate-300 leading-relaxed">
+          <div class="flex items-center gap-1.5 font-bold text-indigo-400 mb-1">
+            <span>🛡️</span> Zero-Password Storage Policy (Just-In-Time Provisioning)
+          </div>
+          <div class="text-[11px] text-slate-400">
+            • Student credentials authenticate directly against Active Directory / TrueNAS Domain Services.<br>
+            • Domain passwords are <strong>NEVER stored</strong> in the application database.<br>
+            • New domain accounts are automatically provisioned with disciplinary tracking upon first successful login.
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <input type="checkbox" id="adEnabledCheckbox" class="w-4 h-4 accent-blue-600">
+          <label for="adEnabledCheckbox" class="font-bold text-white cursor-pointer">Enable Active Directory Domain Authentication</label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-400 mb-1">Domain Controller / TrueNAS IP:</label>
+            <input type="text" id="adServerInput" placeholder="192.168.1.50" class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white font-mono px-3 py-2 rounded-lg outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-400 mb-1">Active Directory Domain Name:</label>
+            <input type="text" id="adDomainInput" placeholder="digihub" class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white font-mono px-3 py-2 rounded-lg outline-none">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2 pt-1">
+          <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+            <input type="checkbox" id="adAutoProvisionCheckbox" class="w-3.5 h-3.5 accent-blue-600">
+            <span><strong>Just-In-Time Provisioning:</strong> Auto-create student roster records on first login</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+            <input type="checkbox" id="adFallbackCheckbox" class="w-3.5 h-3.5 accent-blue-600">
+            <span><strong>High Availability Fallback:</strong> Allow local accounts if domain is offline</span>
+          </label>
+        </div>
+
+        <!-- Connection Test Box -->
+        <div id="adTestResultBox" style="display:none;" class="p-3 rounded-lg text-xs leading-relaxed"></div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-800 mt-2">
+          <button type="button" id="testAdConnBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-lg font-semibold transition-all flex items-center gap-1.5">
+            <span>🔌</span> Test AD Connection
+          </button>
+          <div class="flex gap-2">
+            <button type="button" id="cancelAdConfigBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-lg font-semibold transition-all">Cancel</button>
+            <button type="button" id="saveAdConfigBtn" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-bold shadow-md shadow-blue-700/20 transition-all flex items-center gap-1.5">
+              <span>💾</span> Save Settings
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ============================================================ -->
+  <!-- MODAL: Legalized Links (Whitelist) Management                -->
+  <!-- ============================================================ -->
+  <div id="legalizedModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-content form-modal-content bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden max-w-2xl w-full">
+      <div class="modal-header bg-slate-950 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🛡️</span>
+          <div>
+            <h3 class="text-base font-bold text-white tracking-tight">Legalized Academic Destinations</h3>
+            <p class="text-xs text-slate-400">Exempt websites from automated AI snapshots, screenshot audits, and disciplinary penalties</p>
+          </div>
+        </div>
+        <button id="closeLegalizedModalBtn" class="close-btn text-2xl text-slate-400 hover:text-white leading-none">&times;</button>
+      </div>
+
+      <div class="p-6 flex flex-col gap-4 text-xs max-h-[80vh] overflow-y-auto">
+        <!-- Mode Tabs: Single vs Bulk -->
+        <div class="flex items-center gap-2 border-b border-slate-800 pb-2">
+          <button type="button" id="tabLegalizeSingle" class="legalize-mode-tab active px-3 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1.5 transition-all">
+            <span>➕</span> Single Entry
+          </button>
+          <button type="button" id="tabLegalizeBulk" class="legalize-mode-tab px-3 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1.5 transition-all">
+            <span>📋</span> Bulk List Import
+          </button>
+        </div>
+
+        <!-- Single Entry Form -->
+        <form id="addLegalizedForm" class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+          <div class="font-bold text-white flex items-center gap-1.5">
+            <span>➕</span> Add Single Legalized Link / Domain
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-400 mb-1">URL or Domain Name: <span class="text-rose-400">*</span></label>
+              <input type="text" id="newLegalizedUrl" placeholder="e.g. stackoverflow.com or https://docs.python.org" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 text-white px-3 py-2 rounded-lg outline-none font-mono text-xs">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-400 mb-1">Reason / Notes:</label>
+              <input type="text" id="newLegalizedNotes" placeholder="e.g. Official lab programming documentation" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 text-white px-3 py-2 rounded-lg outline-none text-xs">
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+            <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+              <input type="checkbox" id="legalizedDismissFinesCheckbox" checked class="w-3.5 h-3.5 accent-emerald-600">
+              <span>Automatically dismiss pending penalties for this destination</span>
+            </label>
+            <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all shadow-md shadow-emerald-700/20">
+              <span>🛡️</span> Legalize Domain
+            </button>
+          </div>
+        </form>
+
+        <!-- Bulk List Import Form -->
+        <form id="addBulkLegalizedForm" class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col gap-3" style="display:none;">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="font-bold text-white flex items-center gap-1.5">
+              <span>📋</span> Bulk Paste or Import Approved Domains
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="loadAcademicPresetsBtn" class="bg-blue-950/50 hover:bg-blue-900/70 text-blue-300 border border-blue-800/60 px-2.5 py-1 rounded text-[11px] font-semibold transition-all flex items-center gap-1">
+                <span>🎓</span> Load Academic Bundle Presets
+              </button>
+              <label class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer transition-all flex items-center gap-1">
+                <span>📁</span> Upload .txt/.csv
+                <input type="file" id="bulkLegalizedFileInput" accept=".txt,.csv" style="display:none;">
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-400 mb-1">
+              Domain List (one per line, comma or space separated): <span class="text-rose-400">*</span>
+            </label>
+            <textarea id="bulkLegalizedTextarea" rows="4" placeholder="w3schools.com&#10;geeksforgeeks.org&#10;khanacademy.org&#10;leetcode.com&#10;mit.edu&#10;nptel.ac.in&#10;developer.mozilla.org" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 text-white p-2.5 rounded-lg outline-none font-mono text-xs leading-relaxed"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-400 mb-1">Batch Reason / Notes:</label>
+              <input type="text" id="bulkLegalizedNotes" placeholder="e.g. Approved Academic & Research Portals" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 text-white px-3 py-2 rounded-lg outline-none text-xs">
+            </div>
+            <div class="flex items-end">
+              <label class="flex items-center gap-2 cursor-pointer text-slate-300 pb-2">
+                <input type="checkbox" id="bulkLegalizedDismissFinesCheckbox" checked class="w-3.5 h-3.5 accent-emerald-600">
+                <span>Auto-dismiss pending penalties for newly legalized sites</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1 border-t border-slate-800/80">
+            <span class="text-[11px] text-slate-400">
+              Detected: <strong id="bulkDomainCountBadge" class="text-emerald-400 font-mono">0</strong> domains
+            </span>
+            <button type="submit" id="submitBulkLegalizeBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all shadow-md shadow-emerald-700/20">
+              <span>🛡️</span> Legalize All Listed Domains
+            </button>
+          </div>
+        </form>
+
+        <!-- Whitelist Table -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-300">Active Legalized Whitelist (<span id="legalizedListCount">0</span>)</span>
+            <span class="text-[11px] text-slate-500">Live synced across all laboratory tablets</span>
+          </div>
+
+          <div class="border border-slate-800 rounded-xl overflow-hidden bg-slate-950/50">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-900/90 border-b border-slate-800 text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
+                  <th class="py-2.5 px-3">Domain</th>
+                  <th class="py-2.5 px-3">Notes</th>
+                  <th class="py-2.5 px-3">Added</th>
+                  <th class="py-2.5 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="legalizedTableBody" class="divide-y divide-slate-800/60 font-mono text-[11px]">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-slate-800">
+          <button type="button" id="doneLegalizedModalBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-lg font-semibold transition-all">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ============================================================ -->
+  <!-- MODAL: Issue Fine from Live Frame (Manual Admin Entry)       -->
+  <!-- ============================================================ -->
+  <div id="manualFineModal" class="modal-backdrop" style="display:none; z-index:1100;">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="bg-slate-950 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">⚖️</span>
+          <div>
+            <h2 class="text-base font-bold text-white tracking-tight">Issue Disciplinary Fine from Current Frame</h2>
+            <p class="text-[11px] text-slate-400" id="manualFineSubtitle">Capture live screen evidence and enter violation details</p>
+          </div>
+        </div>
+        <button id="closeManualFineModalBtn" type="button" class="text-2xl text-slate-400 hover:text-white leading-none">&times;</button>
+      </div>
+
+      <form id="manualFineForm" class="p-5 overflow-y-auto flex-1 flex flex-col gap-4 text-xs">
+        <input type="hidden" id="manualFineDeviceId">
+        <input type="hidden" id="manualFineUsername">
+
+        <!-- Live Frame Preview -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex flex-col sm:flex-row gap-3 items-center">
+          <div class="w-full sm:w-52 h-32 bg-black rounded-lg overflow-hidden border border-slate-800 flex items-center justify-center flex-shrink-0">
+            <img id="manualFinePreviewImg" src="" alt="Captured Frame" class="w-full h-full object-contain" style="display:none;">
+            <span id="manualFineNoFrame" class="text-slate-500 text-[11px] font-mono">No frame captured</span>
+          </div>
+          <div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 mb-1">Student Name</label>
+              <input type="text" id="manualFineName" required class="w-full bg-slate-900 border border-slate-700 text-white px-2.5 py-1.5 rounded-lg outline-none focus:border-blue-500">
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 mb-1">Roll No / ID</label>
+              <input type="text" id="manualFineRoll" class="w-full bg-slate-900 border border-slate-700 text-white px-2.5 py-1.5 rounded-lg outline-none focus:border-blue-500 font-mono">
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 mb-1">Class</label>
+              <input type="text" id="manualFineClass" placeholder="e.g. 9" class="w-full bg-slate-900 border border-slate-700 text-white px-2.5 py-1.5 rounded-lg outline-none focus:border-blue-500">
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 mb-1">Category</label>
+              <select id="manualFineCategory" class="w-full bg-slate-900 border border-slate-700 text-white px-2.5 py-1.5 rounded-lg outline-none focus:border-blue-500">
+                <option value="OFF_TASK_BROWSING">Off-Task Browsing</option>
+                <option value="LEISURE_READING">Leisure Reading / Comics</option>
+                <option value="SOCIAL_MEDIA">Social Media / Streaming</option>
+                <option value="GAMES">Gaming</option>
+                <option value="ADULT_CONTENT">Adult / Inappropriate Content</option>
+                <option value="PROXY_BYPASS">Proxy / Bypass Attempt</option>
+                <option value="CUSTOM">Other / Custom Policy Violation</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- URL & Page Title -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Page Title</label>
+            <input type="text" id="manualFinePageTitle" class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white px-3 py-2 rounded-lg outline-none">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Visited URL</label>
+            <input type="text" id="manualFineUrl" class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white px-3 py-2 rounded-lg outline-none font-mono">
+          </div>
+        </div>
+
+        <!-- Fine Amount with Presets -->
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Fine / Penalty Amount</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="manualFineAmount" value="₹500" list="penaltyPresets" required class="w-40 bg-slate-950 border border-slate-700 focus:border-amber-500 text-white px-3 py-2 rounded-lg outline-none font-mono font-bold">
+            <button type="button" class="manual-fine-preset px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-mono font-semibold" data-val="₹250">₹250</button>
+            <button type="button" class="manual-fine-preset px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-mono font-semibold" data-val="₹500">₹500</button>
+            <button type="button" class="manual-fine-preset px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-mono font-semibold" data-val="₹1,000">₹1,000</button>
+            <button type="button" class="manual-fine-preset px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold" data-val="Disciplinary Warning">Warning</button>
+            <button type="button" class="manual-fine-preset px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold" data-val="Pending">Pending</button>
+          </div>
+        </div>
+
+        <!-- Reason / Details -->
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Violation Reason & Details</label>
+          <textarea id="manualFineReason" rows="3" required placeholder="Describe what was observed on the student's screen..." class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white px-3 py-2 rounded-lg outline-none resize-none"></textarea>
+        </div>
+
+        <!-- Enforcement Checkboxes -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+          <label class="flex items-center gap-2 cursor-pointer text-slate-200">
+            <input type="checkbox" id="manualFinePublish" checked class="accent-blue-600 w-4 h-4">
+            <span>Publish to Public Student Notice Board</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer text-slate-200">
+            <input type="checkbox" id="manualFineCloseTab" checked class="accent-amber-500 w-4 h-4">
+            <span>Close active tab &amp; show fine alert on tablet immediately</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer text-rose-400 font-semibold">
+            <input type="checkbox" id="manualFineBanUser" class="accent-rose-600 w-4 h-4">
+            <span>Also suspend / ban student account using this reason</span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" id="cancelManualFineBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-lg font-semibold">Cancel</button>
+          <button type="submit" id="submitManualFineBtn" class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-5 py-2 rounded-lg font-bold shadow-sm">⚖️ Issue Fine &amp; Save Evidence</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL: Custom Timing & Scheduled Block Configuration         -->
+  <!-- ============================================================ -->
+  <div id="curfewScheduleModal" class="modal-backdrop" style="display:none; z-index:1100;">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-slate-950 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🌙</span>
+          <div>
+            <h2 class="text-base font-bold text-white tracking-tight">Custom Timing &amp; Scheduled Browser Block</h2>
+            <p class="text-[11px] text-slate-400">Automatically lock tablets &amp; log out students during scheduled hours</p>
+          </div>
+        </div>
+        <button id="closeCurfewModalBtn" type="button" class="text-2xl text-slate-400 hover:text-white leading-none">&times;</button>
+      </div>
+
+      <form id="curfewScheduleForm" class="p-5 overflow-y-auto flex-1 flex flex-col gap-4 text-xs">
+        <label class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 cursor-pointer">
+          <div>
+            <div class="font-bold text-white text-sm">Enable Primary Scheduled Block</div>
+            <div class="text-[11px] text-slate-400">Locks all workstations and forces logout at start time; auto-unlocks at end time</div>
+          </div>
+          <input type="checkbox" id="curfewEnabledCheckbox" class="accent-blue-600 w-5 h-5">
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Block Start Time (Lock &amp; Logout)</label>
+            <input type="time" id="curfewStartTime" required class="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 text-white px-3 py-2 rounded-lg outline-none font-mono">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Block End Time (Auto Unlock)</label>
+            <input type="time" id="curfewEndTime" required class="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 text-white px-3 py-2 rounded-lg outline-none font-mono">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Lock Screen &amp; Logout Message</label>
+          <textarea id="curfewMessageInput" rows="2" placeholder="Message shown on tablets during blocked hours..." class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 text-white px-3 py-2 rounded-lg outline-none resize-none"></textarea>
+        </div>
+
+        <!-- Extra Daily Block Windows -->
+        <div class="border-t border-slate-800 pt-3">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <div class="font-bold text-white text-xs">Additional Daily Block Windows (Optional)</div>
+              <div class="text-[10px] text-slate-400">Add extra break / prayer / class lock times</div>
+            </div>
+            <button type="button" id="addExtraWindowBtn" class="bg-slate-800 hover:bg-slate-700 text-blue-400 border border-slate-700 px-2.5 py-1 rounded-lg font-semibold text-[11px]">+ Add Window</button>
+          </div>
+          <div id="extraBlockWindowsList" class="flex flex-col gap-2"></div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" id="cancelCurfewModalBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-lg font-semibold">Cancel</button>
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-bold shadow-sm">Save Schedule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Penalty Datalist Presets -->
+  <datalist id="penaltyPresets">
+    <option value="Pending">
+    <option value="₹250">
+    <option value="₹500">
+    <option value="₹750">
+    <option value="₹1,000">
+    <option value="₹2,000">
+    <option value="Disciplinary Warning">
+  </datalist>
+
+  </div><!-- End Main Content Column -->
+  </div><!-- End App Shell -->
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Core Dashboard Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>

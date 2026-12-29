@@ -1,0 +1,10 @@
+// Test-only isolated application; leaves the installed production app untouched.
+gradle.beforeProject { app ->
+    app.afterEvaluate {
+        if (app.path == ':app') {
+            app.android.defaultConfig.applicationId = 'com.yourcompany.safebrowser.blockingtest'
+            app.android.defaultConfig.ndk.abiFilters.clear()
+            app.android.defaultConfig.ndk.abiFilters.add('x86_64')
+        }
+    }
+}

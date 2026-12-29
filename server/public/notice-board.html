@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Digital Reading Hub • Misuses</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            digi: {
+              50: '#f0fdf4',
+              100: '#e8f7ee',
+              200: '#bde7cb',
+              500: '#10b981',
+              600: '#00a651',
+              700: '#008f45',
+              800: '#065f46',
+              900: '#064e3b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="notice-board.css">
+</head>
+<body class="bg-[#f8fafc] text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-digi-600 selection:text-white">
+
+  <!-- Top Navigation Bar (Tablet-Optimized) -->
+  <header class="bg-white border-b border-slate-200/90 px-4 sm:px-6 py-2.5 sm:py-3 sticky top-0 z-40 shadow-xs">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      
+      <!-- Brand Logo Group (Reading Hub) -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-digi-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shadow-emerald-600/20 flex-shrink-0">
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+            <path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <span class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight block leading-tight truncate">Digital Reading Hub</span>
+          <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">Online reading with tablets</p>
+        </div>
+      </div>
+
+      <!-- Right Action Items (Clean, No-Overflow on Tablets) -->
+      <div class="flex items-center gap-2 sm:gap-3 text-xs flex-shrink-0">
+        <!-- Live System Active Pill (Desktop only) -->
+        <div class="hidden lg:flex items-center gap-2 bg-white border border-slate-200 px-3 py-1 rounded-full font-semibold text-slate-700 shadow-2xs">
+          <span class="w-2 h-2 rounded-full bg-digi-500 shadow-[0_0_6px_rgba(16,185,129,0.8)] animate-pulse"></span>
+          <span class="text-[11px]">Workstations Active</span>
+        </div>
+
+        <!-- User Session / Portal Badge -->
+        <div class="bg-white border border-slate-200 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full font-semibold text-slate-700 flex items-center gap-2 shadow-2xs text-xs">
+          <span class="text-digi-600 font-bold">👤</span>
+          <span id="headerUserName" class="truncate max-w-[120px] sm:max-w-[170px]">Student Portal</span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto w-full px-3.5 sm:px-6 py-3.5 sm:py-4 flex-1 flex flex-col gap-3.5 sm:gap-4">
+
+    <!-- Google Search & URL Bar (Matches Digital Reading Hub Theme) -->
+    <section class="w-full pt-3 pb-2 sm:pt-5 sm:pb-3 flex flex-col items-center justify-center">
+      <div class="google-wordmark select-none mb-4 sm:mb-5" aria-label="Google">
+        <span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span>
+      </div>
+
+      <form id="omniboxForm" class="omnibox-wrap w-full max-w-2xl bg-white border border-slate-200/90 rounded-full p-1.5 pl-4 flex items-center gap-2 shadow-md focus-within:border-digi-600 focus-within:ring-4 focus-within:ring-digi-500/10 transition-all">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7.5"></circle>
+          <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input
+          type="text"
+          id="omniboxInput"
+          placeholder="Search Google or enter URL"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="go"
+          class="flex-1 min-w-0 bg-transparent text-slate-800 text-sm sm:text-[15px] py-1.5 outline-none placeholder-slate-400"
+        >
+        <button
+          type="button"
+          id="omniboxClearBtn"
+          class="hidden w-7 h-7 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 items-center justify-center text-xs flex-shrink-0 transition-colors"
+          title="Clear"
+        >✕</button>
+        <button
+          type="submit"
+          class="bg-digi-600 hover:bg-digi-700 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm px-5 sm:px-6 py-2 sm:py-2.5 rounded-full shadow-xs transition-all flex-shrink-0 cursor-pointer"
+        >Search</button>
+      </form>
+    </section>
+
+    <!-- Misuses Header & Filter Toolbar -->
+    <div class="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs">
+      
+      <div class="flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
+        <!-- Title & Count -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-digi-50 border border-digi-200 flex items-center justify-center text-digi-700 font-bold text-sm flex-shrink-0">
+            📋
+          </div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">Misuses</h1>
+            <span id="misusesCount" class="bg-digi-50 text-digi-700 border border-digi-200 text-xs font-bold px-2 py-0.5 rounded-full font-mono">0</span>
+          </div>
+        </div>
+
+        <!-- Touch-Friendly Filter Chips (All / Pending / Resolved) -->
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button class="filter-chip active" data-filter="all">All</button>
+          <button class="filter-chip" data-filter="pending">Pending</button>
+          <button class="filter-chip" data-filter="paid">Resolved</button>
+        </div>
+      </div>
+
+      <!-- Unified Responsive Search Input (with Touch Clear Button) -->
+      <div class="relative w-full md:w-72 lg:w-80">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search by student, roll no, or domain..." class="w-full bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-digi-600 focus:bg-white text-slate-800 text-xs pl-8 pr-8 py-2 rounded-full outline-none transition-all placeholder-slate-400 shadow-2xs">
+        <button id="clearSearchBtn" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 w-5 h-5 rounded-full flex items-center justify-center text-xs transition-opacity hidden" title="Clear search">✕</button>
+      </div>
+
+    </div>
+
+    <!-- Misuses Cards Grid (Balanced 2-col on tablets/laptops, 3-col on extra-wide screens) -->
+    <div id="incidentsGrid" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3.5 sm:gap-4">
+      <!-- Dynamically injected via JavaScript -->
+    </div>
+
+    <!-- Empty State for Misuses -->
+    <div id="emptyNotice" class="bg-white border border-slate-200/90 rounded-2xl py-12 px-4 flex flex-col items-center justify-center text-center shadow-xs" style="display:none;">
+      <div class="w-12 h-12 rounded-2xl bg-digi-100 border border-digi-200 flex items-center justify-center text-2xl mb-2.5 shadow-2xs">
+        ✅
+      </div>
+      <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-1">No Misuses Recorded</h3>
+      <p class="text-xs text-slate-500 max-w-sm">All tablet reading and browsing sessions are currently compliant.</p>
+    </div>
+
+  </main>
+
+  <!-- Photographic Evidence Proof Modal (Touch & Tablet Optimized) -->
+  <div id="proofModal" class="proof-modal-backdrop" style="display:none;">
+    <div class="proof-modal-card bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden max-w-xl sm:max-w-2xl w-full max-h-[88vh] flex flex-col">
+      
+      <div class="bg-slate-50 px-4 sm:px-5 py-3 border-b border-slate-200 flex items-center justify-between flex-shrink-0">
+        <div class="min-w-0 pr-2">
+          <h3 id="modalStudentTitle" class="text-sm sm:text-base font-bold text-slate-900 tracking-tight flex items-center gap-2 truncate">
+            <span>📷</span> <span>Visual Evidence</span>
+          </h3>
+          <p id="modalProofMeta" class="text-[11px] text-slate-500 font-mono mt-0.5 truncate">-</p>
+        </div>
+        <button id="closeProofModal" class="w-9 h-9 rounded-full bg-slate-200/80 hover:bg-slate-300 flex items-center justify-center text-slate-700 hover:text-slate-900 text-xl font-bold leading-none transition-all flex-shrink-0" title="Close dialog">&times;</button>
+      </div>
+
+      <div class="p-3 sm:p-4 bg-slate-950 flex items-center justify-center flex-1 min-h-[200px] overflow-hidden">
+        <img id="modalProofImg" src="" alt="Violation Proof" class="max-h-[50vh] sm:max-h-[55vh] w-auto max-w-full object-contain rounded-xl border border-slate-800 shadow-lg">
+      </div>
+
+      <div class="bg-slate-50 px-4 sm:px-5 py-2.5 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 flex-shrink-0">
+        <span class="truncate pr-2">Verified institutional audit capture.</span>
+        <button id="closeProofModalBtn" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-4 py-1.5 rounded-full transition-all flex-shrink-0 text-xs">Close</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Institutional Footer -->
+  <footer class="bg-white border-t border-slate-200/90 px-4 py-3.5 text-center text-xs text-slate-500 mt-auto">
+    <div class="max-w-7xl mx-auto space-y-0.5">
+      <p class="font-bold text-slate-700 text-xs">Digital Reading Hub • Online reading with tablets</p>
+      <p class="text-slate-400 text-[10px]">SafeBrowser Institutional Proctoring System</p>
+    </div>
+  </footer>
+
+  <script src="notice-board.js"></script>
+</body>
+</html>

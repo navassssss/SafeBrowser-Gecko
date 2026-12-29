@@ -1,0 +1,17 @@
+{
+  "name": "safebrowser-remote-view-server",
+  "version": "1.0.0",
+  "description": "Node.js WebSocket Remote Viewing Server & Dashboard for SafeBrowser Android Tablets",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "simulate": "node simulate-tablets.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "jpeg-js": "^0.4.4"
+  }
+}
