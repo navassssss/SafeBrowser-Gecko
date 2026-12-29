@@ -2688,6 +2688,11 @@ class MainActivity : AppCompatActivity() {
                     Log.i(TAG, "Command received: unlock all tabs")
                     unlockAllTabs()
                 }
+
+                override fun onCheckAppUpdate() {
+                    Log.i(TAG, "Command received: check app update")
+                    checkForAppUpdate(manualCheck = true)
+                }
             }
         )
 

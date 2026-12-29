@@ -3660,6 +3660,52 @@ app.get('/api/app/version', (req, res) => {
   });
 });
 
+// Push in-app update prompt to all online tablets (or a specific tablet)
+app.post('/api/fleet/push-update', (req, res) => {
+  const { deviceId } = req.body || {};
+  let count = 0;
+  for (const [id, tablet] of tablets.entries()) {
+    if (deviceId && id !== deviceId) continue;
+    if (tablet.status === 'online' && tablet.ws && tablet.ws.readyState === WebSocket.OPEN) {
+      try {
+        tablet.ws.send(JSON.stringify({ type: 'check_app_update' }));
+        count++;
+      } catch (e) {}
+    }
+  }
+  res.json({ success: true, count, ...getLatestAppVersionInfo() });
+});
+
+// Sync latest built APK from GitHub Actions (navassssss/SafeBrowser-Gecko)
+app.post('/api/app/sync-github', (req, res) => {
+  const { execFile } = require('child_process');
+  const tmpDir = path.join(__dirname, 'public', 'download', '_gh_sync');
+  try {
+    if (fs.existsSync(tmpDir)) fs.rmSync(tmpDir, { recursive: true, force: true });
+    fs.mkdirSync(tmpDir, { recursive: true });
+  } catch (e) {}
+
+  execFile('gh', ['run', 'list', '--repo', 'navassssss/SafeBrowser-Gecko', '--workflow', 'build.yml', '--status', 'success', '--limit', '1', '--json', 'databaseId', '--jq', '.[0].databaseId'], { timeout: 15000 }, (err, stdout, stderr) => {
+    if (err || !stdout.trim()) {
+      return res.status(500).json({ error: (stderr || err?.message || 'No completed GitHub Actions build found').trim() });
+    }
+    const runId = stdout.trim();
+    execFile('gh', ['run', 'download', runId, '--repo', 'navassssss/SafeBrowser-Gecko', '--name', 'debug-apk', '--dir', tmpDir], { timeout: 120000 }, (dlErr, _dlOut, dlStderr) => {
+      if (dlErr) {
+        return res.status(500).json({ error: (dlStderr || dlErr.message || 'Failed downloading GitHub APK artifact').trim() });
+      }
+      const downloadedApk = path.join(tmpDir, 'app-debug.apk');
+      const targetApk = path.join(__dirname, 'public', 'download', 'SafeBrowser.apk');
+      if (!fs.existsSync(downloadedApk)) {
+        return res.status(500).json({ error: 'Downloaded artifact did not contain app-debug.apk' });
+      }
+      fs.copyFileSync(downloadedApk, targetApk);
+      try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (e) {}
+      res.json({ success: true, runId, ...getLatestAppVersionInfo() });
+    });
+  });
+});
+
 // APK Direct Download Endpoint for Physical Tablets
 app.get(['/download/SafeBrowser.apk', '/download/apk', '/api/download/apk'], (req, res) => {
   const apkPath = path.join(__dirname, 'public', 'download', 'SafeBrowser.apk');

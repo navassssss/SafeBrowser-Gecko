@@ -11,8 +11,8 @@ android {
         applicationId "com.yourcompany.safebrowser"
         minSdk 26
         targetSdk 36
-        versionCode 15
-        versionName "2.4"
+        versionCode 16
+        versionName "2.5"
         ndk {
             // OnePlus tablets (Pad / Pad 2) are exclusively arm64 — drop 32-bit libs
             abiFilters "arm64-v8a", "x86_64"

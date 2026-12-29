@@ -59,6 +59,7 @@ class RemoteViewingClient(
         fun onUnlockTab()
         fun onLockAllTabs()
         fun onUnlockAllTabs()
+        fun onCheckAppUpdate()
     }
 
     companion object {
@@ -484,6 +485,10 @@ class RemoteViewingClient(
                     Log.i(TAG, "Force logout command received: $reason")
                     setCurrentUser(null)
                     mainHandler.post { commandListener?.onForceLogout(reason) }
+                }
+                "check_app_update" -> {
+                    Log.i(TAG, "Check app update command received")
+                    mainHandler.post { commandListener?.onCheckAppUpdate() }
                 }
                 "account_suspended" -> {
                     val reason = json.get("reason")?.asString ?: "Account suspended for laboratory policy infractions."

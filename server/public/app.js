@@ -1287,6 +1287,38 @@ fleetOpenTabBtn?.addEventListener('click', () => {
   }
 });
 
+document.getElementById('fleetPushUpdateBtn')?.addEventListener('click', () => {
+  if (!confirm('Prompt all online tablets to download & install the latest SafeBrowser APK now?')) return;
+  fetch('/api/fleet/push-update', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({})
+  })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        showToast(`⬆️ Update check sent to ${data.count} online tablet(s) (v${data.versionName})`);
+      } else {
+        showToast(data.error || 'Failed to push update', 'error');
+      }
+    })
+    .catch(() => showToast('Failed to push update', 'error'));
+});
+
+document.getElementById('syncGithubApkBtn')?.addEventListener('click', () => {
+  showToast('🔄 Downloading latest APK from GitHub Actions...');
+  fetch('/api/app/sync-github', { method: 'POST' })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        showToast(`✅ Synced SafeBrowser v${data.versionName} (Run #${data.runId}) from GitHub!`);
+      } else {
+        showToast(data.error || 'GitHub sync failed', 'error');
+      }
+    })
+    .catch(() => showToast('Network error syncing from GitHub', 'error'));
+});
+
 let currentCurfewState = { enabled: true, startTime: '22:25', endTime: '06:00', extraWindows: [], message: '', isActive: false };
 
 function formatHhmm12h(hhmm) {
