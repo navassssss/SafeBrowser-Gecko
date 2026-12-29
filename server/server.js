@@ -4292,13 +4292,13 @@ wss.on('connection', (ws, req) => {
           console.warn('[Tablet Whitelist Sync Err]', e.message);
         }
 
-        // Persistent Device Lock enforcement across reboots/reconnects
-        const isDevicePersistentLocked = Boolean(customMeta.isLocked || persistentMeta.fleetLocked || msg.isLocked);
-        if (isDevicePersistentLocked) {
+        // Persistent Device Lock enforcement / Auto-Unlock sync across reboots & curfew end
+        const shouldBeLocked = isCurfewActive() || Boolean(persistentMeta.fleetLocked) || Boolean(customMeta.isLocked);
+        if (shouldBeLocked) {
           tablet.isLocked = true;
           persistentMeta[clientDeviceId] = { ...customMeta, isLocked: true };
           saveMetadata();
-          const lockMsg = customMeta.lockMessage || persistentMeta.fleetLockMessage || 'This device screen has been locked by the administrator.';
+          const lockMsg = customMeta.lockMessage || persistentMeta.fleetLockMessage || getCurfewSchedule().message || 'This device screen has been locked by the administrator.';
           try {
             socket.send(JSON.stringify({
               type: 'lock_screen',
@@ -4306,6 +4306,16 @@ wss.on('connection', (ws, req) => {
             }));
           } catch (e) {
             console.warn('[Tablet Lock Sync Err]', e.message);
+          }
+        } else {
+          tablet.isLocked = false;
+          if (msg.isLocked) {
+            console.log(`[Lock Sync] Auto-unlocking ${tablet.name} (${clientDeviceId}) — curfew/fleet lock is inactive.`);
+            try {
+              socket.send(JSON.stringify({ type: 'unlock_screen' }));
+            } catch (e) {
+              console.warn('[Tablet Unlock Sync Err]', e.message);
+            }
           }
         }
 
@@ -4338,7 +4348,19 @@ wss.on('connection', (ws, req) => {
           tablet.lastSeen = Date.now();
           if (msg.battery !== undefined) tablet.battery = msg.battery;
           if (msg.charging !== undefined) tablet.charging = msg.charging;
-          if (msg.isLocked !== undefined) tablet.isLocked = !!msg.isLocked;
+          const hbCustomMeta = persistentMeta[clientDeviceId] || {};
+          const hbShouldBeLocked = isCurfewActive() || Boolean(persistentMeta.fleetLocked) || Boolean(hbCustomMeta.isLocked);
+          if (!hbShouldBeLocked && msg.isLocked) {
+            tablet.isLocked = false;
+            console.log(`[Lock Sync] Heartbeat auto-unlock for ${tablet.name} (${clientDeviceId})`);
+            try { socket.send(JSON.stringify({ type: 'unlock_screen' })); } catch (e) {}
+          } else if (hbShouldBeLocked && msg.isLocked === false) {
+            tablet.isLocked = true;
+            const lockMsg = hbCustomMeta.lockMessage || persistentMeta.fleetLockMessage || getCurfewSchedule().message;
+            try { socket.send(JSON.stringify({ type: 'lock_screen', message: lockMsg })); } catch (e) {}
+          } else if (msg.isLocked !== undefined) {
+            tablet.isLocked = !!msg.isLocked;
+          }
           if (msg.isTabLocked !== undefined) tablet.isTabLocked = !!msg.isTabLocked;
           if (msg.isAllTabsLocked !== undefined) tablet.isAllTabsLocked = !!msg.isAllTabsLocked;
           if (msg.lockedTabsCount !== undefined) tablet.lockedTabsCount = msg.lockedTabsCount;
